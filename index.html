@@ -97,7 +97,7 @@
   .cards {
     position: relative; z-index: 1;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
     gap: 20px;
     max-width: 860px;
     width: 100%;
@@ -196,6 +196,8 @@
     margin-top: auto;
   }
   footer span { color: var(--accent); }
+
+  [hidden]{display:none!important}.login-panel{position:relative;z-index:2;width:min(420px,calc(100% - 32px));margin:0 auto 40px;padding:28px;background:var(--card);border:1px solid var(--border);border-radius:16px}.login-panel h2{font-size:19px;margin-bottom:12px}.login-panel label{display:block;font-size:13px;margin:14px 0 7px}.login-panel select,.login-panel input[type=password]{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}.login-panel .remember{display:flex;align-items:center;gap:9px;margin:16px 0 8px}.login-panel small{color:var(--sub);line-height:1.5;display:block}.login-panel button,.sessionbar button{cursor:pointer;border:1px solid var(--accent);border-radius:9px;padding:11px 18px;background:var(--accent);color:white;font-weight:600}.login-panel button{width:100%;margin-top:20px}.login-panel button:disabled{opacity:.5}.login-error{color:#fca5a5;margin-top:12px;font-size:13px}.sessionbar{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;width:min(812px,calc(100% - 48px));margin:0 auto 22px;gap:12px;font-size:13px}.sessionbar button{background:transparent;color:var(--text);border-color:var(--border)}
 </style>
 </head>
 <body>
@@ -204,9 +206,9 @@
   <div class="brasao">⚖️</div>
   <div class="inst">Prefeitura Municipal de Buriticupu — MA</div>
   <h1>Procuradoria-Geral do Município</h1>
-  <p class="subtitle">Portal de sistemas internos da PGM. Acesse os módulos abaixo para gerenciar ofícios do MP e prazos judiciais.</p>
+  <p class="subtitle">Portal de sistemas internos da PGM. Acesse os módulos abaixo para gerenciar ofícios do MP, ofícios expedidos e prazos judiciais.</p>
 
-  <div class="status-bar">
+  <div class="status-bar" id="portalStatus" hidden>
     <div class="status-item"><div class="dot-green"></div> Ofícios MP: online</div>
     <div style="width:1px;height:14px;background:var(--border)"></div>
     <div class="status-item"><div class="dot-blue"></div> Prazos DJMA: online</div>
@@ -215,7 +217,27 @@
   </div>
 </header>
 
-<div class="cards">
+<section id="loginPanel" class="login-panel" hidden><h2>Acesso ao portal</h2><form id="portalLogin"><label for="portalUser">Seu nome</label><select id="portalUser" required autocomplete="username">
+      <option value="">Selecione seu nome...</option>
+      <option value="anaNilsa">Ana Nilsa</option>
+      <option value="benedito">Benedito</option>
+      <option value="bruno">Bruno</option>
+      <option value="eduardo">Eduardo</option>
+      <option value="erika">Erika</option>
+      <option value="gianice">Gianice</option>
+      <option value="gustavo">Gustavo</option>
+      <option value="jucelino">Jucelino Lindoso</option>
+      <option value="kassio">Kassio Guilhon</option>
+      <option value="mariaeduarda">Maria Eduarda</option>
+      <option value="mayra">Mayra Sobral</option>
+      <option value="nadia">Nadia Lice</option>
+      <option value="romulo">Romulo</option>
+      <option value="ronny">Ronny</option>
+      <option value="rua">Ruã Chaves</option>
+      <option value="ricardo">Ricardo Augusto</option>
+    </select><label for="portalPass">Senha</label><input id="portalPass" type="password" required autocomplete="current-password" placeholder="Digite sua senha"><label class="remember"><input id="portalRemember" type="checkbox"> Lembrar login neste dispositivo</label><small>Use somente em computador pessoal ou institucional de uso exclusivo. Sua senha não será armazenada pelo portal.</small><p id="portalError" class="login-error" role="alert" hidden></p><button id="portalEnter">Entrar</button></form></section>
+<div id="sessionbar" class="sessionbar" hidden><span id="portalName"></span><button id="portalLogout">Sair</button></div>
+<div id="portalCards" class="cards" hidden>
 
   <!-- OFÍCIOS MP -->
   <a class="card oficios" href="./oficios.html">
@@ -235,6 +257,15 @@
     <div class="card-btn">
       Acessar sistema de ofícios <span class="arrow">→</span>
     </div>
+  </a>
+
+  <!-- OFÍCIOS EXPEDIDOS -->
+  <a class="card prazos" href="./expedidos.html">
+    <div class="card-icon">📤</div><div class="card-tag">Novo módulo</div>
+    <div class="card-title">Ofícios expedidos pela PGM</div>
+    <p class="card-desc">Controle de solicitações às secretarias, prazos de resposta e documentação vinculada.</p>
+    <div class="card-features"><div class="feat"><div class="feat-dot"></div>Contagem de prazos e alertas</div><div class="feat"><div class="feat-dot"></div>Documentos e histórico</div><div class="feat"><div class="feat-dot"></div>Vínculo com procedimentos SIMP</div></div>
+    <div class="card-btn">Acessar ofícios expedidos <span class="arrow">→</span></div>
   </a>
 
   <!-- DISTRIBUIDOR DE PRAZOS (OCULTO) -->
@@ -270,5 +301,14 @@
   }
 </style>
 
-</body>
+<script src="expedidos-config.js"></script><script src="pgm-auth.js"></script><script>
+const el=id=>document.getElementById(id), auth=window.PGMAuth;
+function showError(msg){el('portalError').textContent=msg;el('portalError').hidden=false;}
+function showLogin(){el('loginPanel').hidden=false;el('portalCards').hidden=true;el('sessionbar').hidden=true;el('portalStatus').hidden=true;const saved=auth.remembered();if(saved){el('portalUser').value=saved;el('portalRemember').checked=true;}}
+function showPortal(user){const next=new URLSearchParams(location.search).get('next');if(next&&/^(oficios|expedidos)\.html(?:\?[^#]*)?$/.test(next)){location.replace('./'+next);return;}el('portalName').textContent='Conectado: '+(user?.user_metadata?.nome||user?.email||'Servidor');el('loginPanel').hidden=true;el('portalCards').hidden=false;el('sessionbar').hidden=false;el('portalStatus').hidden=false;}
+el('portalLogin').onsubmit=async e=>{e.preventDefault();el('portalEnter').disabled=true;el('portalError').hidden=true;try{const u=await auth.login(el('portalUser').value,el('portalPass').value,el('portalRemember').checked);el('portalPass').value='';showPortal(u);}catch(err){showError(err.message);}finally{el('portalEnter').disabled=false;}};
+el('portalLogout').onclick=()=>auth.logout();
+(async()=>{try{const u=await auth.user();if(u)showPortal(u);else showLogin();}catch(e){showLogin();showError(e.message);}})();
+window.addEventListener('storage',e=>{if(e.key==='pgm_session_v5'&&!auth.hasSession())showLogin();});
+</script></body>
 </html>

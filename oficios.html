@@ -426,8 +426,7 @@ function renderAnalise(){
 // V2: controles por UUID do Notion, sem modificar os registros ministeriais.
 function expMpLinks(r){
  var id=String(r.id||'').replace(/-/g,'').toLowerCase();if(!/^[0-9a-f]{32}$/.test(id))return '';
- var base='./expedidos.html?mp='+encodeURIComponent(id);
- return '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:11px"><a style="color:#0f766e" href="'+base+'">Ver ofícios PGM</a><a style="color:#0f766e" href="'+base+'&amp;novo=1">Expedir ofício vinculado</a><button type="button" class="exp-summary-btn" data-mp-id="'+id+'" style="font:inherit;cursor:pointer">Ver situação</button></div><div class="exp-summary" style="font-size:11px;margin-top:5px"></div>';
+ return '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:11px"><button type="button" class="exp-summary-btn" data-mp-id="'+id+'" style="font:inherit;cursor:pointer">Ver situação</button></div><div class="exp-summary" style="font-size:11px;margin-top:5px"></div>';
 }
 document.addEventListener('click',async function(e){
  var b=e.target.closest('.exp-summary-btn');if(!b)return;var out=b.parentElement.nextElementSibling;b.disabled=true;out.textContent='Consultando solicitações internas…';

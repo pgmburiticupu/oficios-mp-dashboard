@@ -102,3 +102,37 @@ test('Alternar abas reutiliza Expedidos e preserva a rolagem',()=>{
   assert.equal(mounts,1);
   assert.equal(run('resumes'),1);
 });
+
+test('Trocas no mesmo quadro preservam a posição de cada aba',()=>{
+  const {run,get}=fixture();
+  run(`
+    let active='oficios', frames=[];
+    document.querySelector=()=>({dataset:{tab:active}});
+    window.scrollY=300;
+    window.scrollTo=(_,y)=>window.scrollY=y;
+    function requestAnimationFrame(fn){frames.push(fn)}
+    function go(tab){switchTab(tab,{classList:{add(){active=tab}}})}
+    num2Rows=[{}];num3Rows=[{}];
+    savedPosition.set('numeros',90);
+    savedPosition.set('pareceres',45);
+    go('numeros');go('pareceres');go('numeros');
+    frames.forEach(fn=>fn());
+  `);
+  assert.equal(run('window.scrollY'),90);
+  assert.equal(run("savedPosition.get('pareceres')"),45);
+  assert.equal(get('tab-numeros').style.display,'');
+  assert.equal(get('tab-pareceres').style.display,'none');
+});
+
+test('Cada numeração admite uma carga por vez e nova tentativa após erro',async()=>{
+  const {run}=fixture();
+  await run(`
+    let consultas=0;
+    PGMAuth.request=async()=>{consultas++;throw Error('offline')};
+    const of=()=>loadNums(D2,'num2','n2','error-box-2');
+    Promise.all([of(),loadNums(D3,'num3','n3','error-box-3'),of()]);
+  `);
+  assert.equal(run('consultas'),2);
+  await run('of()');
+  assert.equal(run('consultas'),3);
+});

@@ -427,11 +427,12 @@ function switchTab(tab,btn){
       startExp(moduleHost);
     }else moduleHost.resume?.();
   }
-  requestAnimationFrame(()=>window.scrollTo(0,savedPosition.get(tab)||0));
   document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
   btn.classList.add('active');
   document.querySelector('header h1').textContent=({expedidos:'Ofícios expedidos',oficios:'Ofícios do Ministério Público',analise:'Análise de SIMPs',numeros:'Numeração de ofícios PGM',pareceres:'Numeração de pareceres'})[tab];
   ['oficios','analise','numeros','pareceres','expedidos'].forEach(function(t){document.getElementById('tab-'+t).style.display=t===tab?'':'none';});
+  // Restaure antes que outra troca no mesmo quadro capture a posição anterior.
+  window.scrollTo(0,savedPosition.get(tab)||0);
   if(tab==='analise'&&!anLoaded)loadAnalise();
   if(tab==='numeros'&&num2Rows.length===0)loadNums(D2,'num2','n2','error-box-2');
   if(tab==='pareceres'&&num3Rows.length===0)loadNums(D3,'num3','n3','error-box-3');
@@ -689,8 +690,12 @@ async function marcarOf(id,btn){
 }
 
 // NUMEROS
+const loadingNums=new Set();
 async function loadNums(dbId,prefix,cp,errId){
+  if(loadingNums.has(prefix))return;
+  loadingNums.add(prefix);
   try{
+    document.getElementById(errId).style.display='none';
     var all=[],cursor;
     do{
       var payload={page_size:100};
@@ -714,6 +719,8 @@ async function loadNums(dbId,prefix,cp,errId){
   }catch(e){
     document.getElementById('loading-'+prefix).style.display='none';
     var b=document.getElementById(errId);b.style.display='block';b.textContent='Erro: '+e.message;
+  }finally{
+    loadingNums.delete(prefix);
   }
 }
 function rcNums(rows,p){

@@ -182,6 +182,7 @@ header h1{font-size:18px}.tab-btn{padding:9px;font-size:12px}
 <!-- ABA OFICIOS -->
 <div id="tab-oficios">
 <div class="container">
+  <div role="status" id="mp-notice" style="font-size:14px;font-weight:600;padding-bottom:10px"></div>
   <div id="error-box-1" class="error-box"></div>
   <div class="cards mp-summary">
     <button type="button" class="card" onclick="document.getElementById('mp-all').click()" title="Ver todos os ofícios"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg><span class="label">Total de ofícios</span><span class="value" id="c-total">–</span></button>
@@ -195,6 +196,7 @@ header h1{font-size:18px}.tab-btn{padding:9px;font-size:12px}
     <button class="filter-btn" id="mp-alto" onclick="filterOf('alto',this)">Alto</button>
     <button class="filter-btn" id="mp-atraso" onclick="filterOf('atraso',this)">Em atraso</button>
     <button class="filter-btn" id="mp-avencer" onclick="filterOf('avencer',this)">A vencer</button>
+    <button class="filter-btn" onclick="filterOf('arquivados',this)">Arquivados</button>
     <input type="text" id="search-of" aria-label="Buscar ofício, SIMP ou responsável" placeholder="Ofício, SIMP ou responsável" oninput="renderOf(afOf,this.value)" style="margin-left:auto;padding:6px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;width:200px;outline:none"/>
   </div>
   <div class="table-wrap">
@@ -302,7 +304,7 @@ function getStatusBadge(id,sf){
   var st=sf||'Distribuido';
   var cores={'Distribuido':'status-distribuido','Recebido':'status-recebido','Aguardando documentacao':'status-aguardando','Pendente de resposta':'status-pendente'};
   var cls=cores[st]||'status-distribuido';
-  return '<div class="status-dropdown" onclick="toggleStatusMenu(event,\''+id+'\')"><span class="status-badge '+cls+'">'+st+'</span><div class="status-menu" id="menu-'+id+'"><div class="status-option" onclick="setStatus(\''+id+'\',\'Distribuido\')">Distribuido</div><div class="status-option" onclick="setStatus(\''+id+'\',\'Recebido\')">Recebido</div><div class="status-option" onclick="setStatus(\''+id+'\',\'Aguardando documentacao\')">Aguardando doc</div><div class="status-option" onclick="setStatus(\''+id+'\',\'Pendente de resposta\')">Pendente de resposta</div></div></div>';
+  return '<div class="status-dropdown" onclick="toggleStatusMenu(event,\''+id+'\')"><span class="status-badge '+cls+'">'+st+'</span><div class="status-menu" id="menu-'+id+'"><div class="status-option" onclick="setStatus(\''+id+'\',\'Distribuido\')">Distribuido</div><div class="status-option" onclick="setStatus(\''+id+'\',\'Recebido\')">Recebido</div><div class="status-option" onclick="setStatus(\''+id+'\',\'Aguardando documentacao\')">Aguardando doc</div><div class="status-option" onclick="setStatus(\''+id+'\',\'Pendente de resposta\')">Pendente de resposta</div><button type="button" class="status-option" onclick="event.stopPropagation();archiveSimp(\''+id+'\')">Arquivar SIMP</button></div></div>';
 }
 
 function toggleStatusMenu(e,id){
@@ -331,6 +333,7 @@ function toggleStatusMenu(e,id){
 }
 
 function setStatus(id,status){
+  if(mpSaving)return;
   // Fechar menus
   var menus=document.querySelectorAll('.status-menu');
   menus.forEach(function(m){m.classList.remove('show');});
@@ -417,7 +420,7 @@ async function loadAnalise(force){
       var data=await res.json();if(!Array.isArray(data.results))throw Error('Consulta do Notion retornou formato inesperado.');
       results.push(...data.results);cursor=data.has_more?data.next_cursor:null;
     }while(cursor);
-    anRows=results.map(pg=>{
+    anRows=results.filter(pg=>anText(pg.properties?.['Status Fluxo']).trim()!=='Arquivado').map(pg=>{
       var p=pg.properties||{};var title=Object.keys(p).find(k=>p[k].type==='title');
       var raw=anText(p['Protocolo SIMP']).trim();var simp=raw.replace(/\.$/,'').trim();
       var assunto=anText(p['ASSUNTO DO SIMP'])||anText(p['Nome Servidor'])||'';
@@ -485,39 +488,81 @@ document.addEventListener('click',async function(e){
 function anToggle(i){var d=document.getElementById('an-group-'+i);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});}}
 
 // OFICIOS
+var mpHistory=[],mpSaving=false,mpVersion=0;
+function mpKey(raw){
+  const k=String(raw||'').trim().replace(/\.$/,'').replace(/^SIMP\s*(?:n[º°.]*)?\s*:?\s*/i,'').replace(/\s+/g,'').replace(/[–—]/g,'-');
+  return /^\d{6}-\d{3}\/\d{4}$/.test(k)?k:'';
+}
+function mpRecord(pg){
+  const p=pg.properties,field=n=>anText(p[n]).trim(),day=n=>(p[n]?.date?.start||'').slice(0,10);
+  const raw=field('Protocolo SIMP').replace(/\.$/,'').trim(),key=mpKey(raw);
+  const sf=field('Status Fluxo')||'Distribuido',v=day('Data do Vencimento')||day('Novo Vencimento');
+  const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Araguaina'});
+  return {id:pg.id,t:field(Object.keys(p).find(k=>p[k].type==='title'))||pg.id,key,s:raw,
+    sf,arch:sf==='Arquivado',respondido:!!p.Respondido?.checkbox,
+    p:v,v,d:v?Math.round((Date.parse(today)-Date.parse(v))/86400000):null,
+    r:field('Responsavel'),a:field('ASSUNTO DO SIMP')||field('Nome Servidor'),
+    c:field('Classe do Procedimento'),u:pg.url||'',url:pg.url||''};
+}
+async function mpRead(){
+  const rows=[],seen=new Set();let cursor;
+  do{
+    const payload={page_size:100,sorts:[{property:'Data do Vencimento',direction:'ascending'}]};
+    if(cursor)payload.start_cursor=cursor;
+    const res=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({databaseId:D1,payload})});
+    const d=await res.json();
+    if(!res.ok||!Array.isArray(d.results))throw Error(d.message||'Consulta incompleta do Notion');
+    rows.push(...d.results.map(mpRecord));cursor=d.has_more?d.next_cursor:null;
+    if(d.has_more&&(!cursor||seen.has(cursor)))throw Error('Paginação incompleta no Notion');
+    seen.add(cursor);
+  }while(cursor);
+  return [...new Map(rows.map(r=>[r.id,r])).values()];
+}
+function mpDisplay(rows){
+  mpHistory=rows;
+  ofRows=rows.filter(r=>!r.arch&&!r.respondido);
+  rcOf();renderOf(afOf,document.getElementById('search-of').value);
+  document.getElementById('loading-of').style.display='none';
+  document.getElementById('error-box-1').style.display='none';
+  document.getElementById('last-update').textContent='Atualizado: '+new Date().toLocaleString('pt-BR');
+}
 async function loadOf(){
+  if(mpSaving)return;
+  const version=++mpVersion;
+  try{const rows=await mpRead();if(version===mpVersion)mpDisplay(rows);}
+  catch(e){document.getElementById('loading-of').style.display='none';
+    const b=document.getElementById('error-box-1');b.style.display='block';b.textContent='Não foi possível atualizar. '+e.message;}
+}
+async function archiveSimp(id){
+  if(mpSaving)return;
+  document.querySelectorAll('.status-menu').forEach(m=>m.classList.remove('show'));
+  const key=mpHistory.find(r=>r.id===id)?.key;
+  if(!key)return alert('Confira o protocolo SIMP completo no Notion.');
+  mpSaving=true;mpVersion++;
+  const note=document.getElementById('mp-notice');
+  let attempted=false;
   try{
-    var today=new Date();today.setHours(0,0,0,0);
-    var allResults=[];var cursor=null;
-    do{
-      var payload={filter:{property:'Respondido',checkbox:{equals:false}},sorts:[{property:'Data do Vencimento',direction:'ascending'}],page_size:100};
-      if(cursor)payload.start_cursor=cursor;
-      var r=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({databaseId:D1,payload:payload})});
-      var d=await r.json();
-      if(!d.results)throw new Error(JSON.stringify(d).substring(0,100));
-      allResults=allResults.concat(d.results);
-      cursor=d.has_more?d.next_cursor:null;
-    }while(cursor);
-    ofRows=allResults.map(function(pg){
-      var pp=pg.properties;
-      var tKey=Object.keys(pp).find(function(k){return pp[k].type==='title';});
-      var titulo=tKey?(pp[tKey].title||[]).map(function(t){return t.plain_text;}).join(''):pg.id;
-      var pr=(pp['Data do Vencimento']&&pp['Data do Vencimento'].date&&pp['Data do Vencimento'].date.start)||(pp['Novo Vencimento']&&pp['Novo Vencimento'].date&&pp['Novo Vencimento'].date.start)||'';
-      var pd=pr?new Date(pr+'T00:00:00'):null;
-      var da=pd?Math.floor((today-pd)/86400000):null;
-      var resp=(pp['Responsavel']&&pp['Responsavel'].select&&pp['Responsavel'].select.name)||'';
-      var sf=(pp['Status Fluxo']&&pp['Status Fluxo'].select&&pp['Status Fluxo'].select.name)||'Distribuido';
-      var simp=(pp['Protocolo SIMP']&&pp['Protocolo SIMP'].rich_text&&pp['Protocolo SIMP'].rich_text[0]&&pp['Protocolo SIMP'].rich_text[0].plain_text)||'';
-      return{id:pg.id,t:titulo||pg.id,p:pr,d:da,r:resp,u:pg.url,sf:sf,s:simp.replace(/\.$/,'')};
-    });
-    rcOf();renderOf(afOf,'');
-    document.getElementById('loading-of').style.display='none';
-    document.getElementById('table-of').style.display='table';
-    document.getElementById('last-update').textContent='Atualizado: '+new Date().toLocaleString('pt-BR');
+    note.textContent='Conferindo o SIMP no Notion…';note.scrollIntoView({block:'center'});
+    const rows=await mpRead(),group=rows.filter(r=>r.key===key&&!r.arch);
+    if(!group.some(r=>r.id===id)){mpDisplay(rows);note.textContent='Cadastro alterado. Confira novamente.';return;}
+    const ok=confirm('Arquivar SIMP '+key+'? Serão alterados '+group.length+' ofícios, incluindo '+group.filter(r=>r.respondido).length+' respondidos. O Status Fluxo será substituído por Arquivado no Notion. Respostas e datas serão preservadas.\n\n'+group.map(r=>r.t).join('\n'));
+    if(!ok){note.textContent='Arquivamento cancelado.';return;}
+    attempted=true;
+    for(const [i,r] of group.entries()){
+      note.textContent='Arquivando '+(i+1)+' de '+group.length+'…';
+      const res=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({action:'updateStatus',pageId:r.id,statusFluxo:'Arquivado'})});
+      const d=await res.json();
+      if(!res.ok||d.object==='error'||d.error||d.success===false)throw Error(d.message||'Status recusado pelo Notion ou pelo servidor.');
+      await new Promise(done=>setTimeout(done,380));
+    }
+    const fresh=await mpRead();mpDisplay(fresh);
+    const saved=new Set(fresh.filter(r=>r.key===key&&r.arch).map(r=>r.id));
+    const n=group.filter(r=>saved.has(r.id)).length;
+    note.textContent='SIMP '+key+' · '+n+' de '+group.length+' arquivados e confirmados no Notion.'+(n<group.length?' Confira os demais antes de repetir.':'');
   }catch(e){
-    document.getElementById('loading-of').style.display='none';
-    var b=document.getElementById('error-box-1');b.style.display='block';b.textContent='Erro: '+e.message;
-  }
+    note.textContent=(attempted?'Arquivamento não confirmado ou parcial. Confira o SIMP '+key+' antes de repetir. ':'Falha na consulta. ')+e.message;
+    if(attempted)try{mpDisplay(await mpRead());}catch{note.textContent+=' Atualize a página.';}
+  }finally{mpSaving=false;if(attempted){anLoaded=false;if(document.querySelector('.tab-btn.active')?.dataset.tab==='analise')loadAnalise(true);}}
 }
 function gcOf(d){if(d===null)return'sp';if(d>30)return'critico';if(d>=15)return'alto';if(d>=1)return'atraso';return'avencer';}
 function gbOf(d){if(d===null)return'<span class="badge badge-avencer">Sem prazo</span>';if(d>30)return'<span class="badge badge-critico">Critico</span>';if(d>=15)return'<span class="badge badge-alto">Alto</span>';if(d>=1)return'<span class="badge badge-atraso">Em atraso</span>';if(d===0)return'<span class="badge badge-hoje">Vence hoje</span>';return'<span class="badge badge-avencer">A vencer</span>';}
@@ -533,7 +578,7 @@ function rcOf(){
 function filterOf(f,btn){document.querySelectorAll('#tab-oficios .filter-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');afOf=f;renderOf(f,document.getElementById('search-of').value);}
 function renderOf(f,s){
   var q=s.toLowerCase();
-  var fl=ofRows.filter(function(r){return(f==='all'||gcOf(r.d)===f)&&(!q||r.t.toLowerCase().includes(q)||(r.r||'').toLowerCase().includes(q)||(r.s||'').toLowerCase().includes(q));});
+  var fl=(f==='arquivados'?mpHistory.filter(r=>r.arch):ofRows).filter(function(r){return(f==='all'||f==='arquivados'||gcOf(r.d)===f)&&(!q||r.t.toLowerCase().includes(q)||(r.r||'').toLowerCase().includes(q)||(r.s||'').toLowerCase().includes(q));});
 
   // Contar ofícios por SIMP
   var contSIMP={};
@@ -572,20 +617,21 @@ function renderOf(f,s){
       corIdx=(corIdx+1)%paleta.length;
       corAtual=paleta[corIdx];
       var qtd=contSIMP[simp];
-      var label='&#128194; SIMP: '+simp+' <span style="font-weight:400;margin-left:8px;opacity:.8">&#8226; '+qtd+(qtd===1?' ofício':' ofícios')+'</span>';
+      var label='&#128194; SIMP: '+anEscape(simp)+' <span style="font-weight:400;margin-left:8px;opacity:.8">&#8226; '+qtd+(qtd===1?' ofício':' ofícios')+'</span>';
       html+='<tr style="background:'+corAtual.hdr+';border-top:2px solid '+corAtual.brd+'"><td colspan="7" style="padding:7px 14px;font-size:11px;font-weight:700;color:'+corAtual.txt+';letter-spacing:.03em">'+label+'</td></tr>';
     }
     var indent=isRef?'':'padding-left:28px;border-left:3px solid '+corAtual.brd+';';
     var rowBg=isRef?corAtual.row0:corAtual.row1;
     html+='<tr id="row-'+r.id+'" style="background:'+rowBg+'">';
-    html+='<td style="'+indent+'"><a href="'+r.u+'" target="_blank" style="color:'+(isRef?corAtual.txt:'#374151')+';text-decoration:none;font-weight:'+(isRef?'600':'400')+'">'+r.t+'</a>';
+    html+='<td style="'+indent+'"><a href="'+r.u+'" target="_blank" style="color:'+(isRef?corAtual.txt:'#374151')+';text-decoration:none;font-weight:'+(isRef?'600':'400')+'">'+anEscape(r.t)+'</a>';
     html+=expMpLinks(r);
     if(isRef)html+=' <span style="font-size:10px;background:'+corAtual.brd+';color:#fff;border-radius:8px;padding:1px 7px;margin-left:4px">ref</span>';
     html+='</td>';
     html+='<td style="white-space:nowrap;color:#6b7280">'+(r.p?new Date(r.p+'T00:00:00').toLocaleDateString('pt-BR'):'-')+'</td>';
     html+='<td class="resp">'+(r.r||'-')+'</td>';
-    html+='<td style="text-align:center">'+gdOf(r.d)+'</td>';
-    html+='<td style="text-align:center">'+gbOf(r.d)+'</td>';
+    html+='<td style="text-align:center">'+(r.arch?'—':gdOf(r.d))+'</td>';
+    html+='<td style="text-align:center">'+(r.arch?'Arquivado'+(r.respondido?' · Respondido':''):gbOf(r.d))+'</td>';
+    if(r.arch){html+='<td>Arquivado</td><td>—</td></tr>';return;}
     html+='<td style="text-align:center">'+getStatusBadge(r.id,r.sf)+'</td>';
     html+='<td style="text-align:center"><button class="btn-resp" onclick="marcarOf(\''+r.id+'\',this)">Responder</button></td>';
     html+='</tr>';
@@ -593,6 +639,7 @@ function renderOf(f,s){
   tb.innerHTML=html;
 }
 async function marcarOf(id,btn){
+  if(mpSaving)return;
   if(!confirm('Marcar como respondido? A data de hoje sera registrada.'))return;
   btn.disabled=true;btn.textContent='Salvando...';
   var r=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({action:'update',pageId:id})});

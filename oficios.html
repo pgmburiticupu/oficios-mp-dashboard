@@ -3,15 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Controle de Oficios - PGM</title>
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-9XPY49NV0Z"></script>
-<script>
-  window.dataLayer=window.dataLayer||[];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js',new Date());
-  gtag('config','G-9XPY49NV0Z');
-</script>
+<title>PGM · Teste de navegação</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',sans-serif;background:#f4f6f9;color:#1a1a2e}
@@ -163,7 +155,7 @@ header h1{font-size:18px}.tab-btn{padding:9px;font-size:12px}
 <div id="login-screen"><div class="login-box"><h2>Verificando sessão da PGM...</h2><p id="login-error" role="alert"></p><a href="./index.html">Voltar ao portal</a></div></div>
 
 <header>
-  <div><h1>Ofícios do Ministério Público</h1><div class="subtitle">Procuradoria-Geral de Buriticupu · 2026</div></div>
+  <div><h1>Ofícios do Ministério Público</h1><div class="subtitle">PGM Buriticupu · TESTE · Somente leitura</div></div>
   <div style="display:flex;align-items:center;gap:16px">
     <div id="user-badge" class="user-badge" style="display:none"></div>
     <div id="last-update">Carregando...</div>
@@ -172,13 +164,32 @@ header h1{font-size:18px}.tab-btn{padding:9px;font-size:12px}
 
 <nav class="tabs" aria-label="Módulos"><div class="pgm-brand"><b>PGM</b> Buriticupu</div>
   <a class="tab-btn" style="text-decoration:none" href="./index.html" data-tab="portal"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L12 3l9 7v11H3zM9 21v-8h6v8"/></svg>Portal</a>
-  <a class="tab-btn" style="text-decoration:none" href="./expedidos.html" data-tab="expedidos"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11L22 2l-9 20-3-9-8-2 20-9"/></svg>Ofícios expedidos</a>
+  <button class="tab-btn" data-tab="expedidos" onclick="switchTab('expedidos',this)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11L22 2l-9 20-3-9-8-2 20-9"/></svg>Ofícios expedidos</button>
   <button class="tab-btn active" onclick="switchTab('oficios',this)" data-tab="oficios"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>Ofícios do MP</button>
   <button class="tab-btn" onclick="switchTab('analise',this)" data-tab="analise"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9m8 11V4m8 16v-7"/></svg>Análise de SIMPs</button>
   <button class="tab-btn" onclick="switchTab('numeros',this)" data-tab="numeros"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3L5 21M19 3l-4 18M3 9h19M2 15h19"/></svg>Nº de ofícios PGM</button>
   <button class="tab-btn" onclick="switchTab('pareceres',this)" data-tab="pareceres"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM9 11h6m-6 4h6"/></svg>Nº de pareceres</button>
 </nav>
 
+<section id="tab-expedidos" style="display:none"></section>
+<template id="exp-template"><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#1a1a2e;font:14px 'Segoe UI',sans-serif}header{background:#1a1a2e;color:white;padding:16px 32px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:19px;margin:0}h2{font-size:18px;margin:0 0 15px}h3{font-size:15px}small,.muted{color:#64748b}header small{color:#b9c4d4}nav{background:#111827;display:flex;gap:18px;padding:12px 32px;flex-wrap:wrap}nav a{color:#cbd5e1;text-decoration:none}nav a.active{color:#93c5fd;font-weight:700}main{max-width:1200px;margin:auto;padding:24px 20px}.panel,.metric{background:white;border:1px solid #e5e7eb;border-radius:10px;padding:18px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}.metric span{display:block;color:#64748b;font-size:12px}.metric strong{font-size:28px;display:block;margin-top:5px}.red{color:#b91c1c}.amber{color:#92400e}.green{color:#166534}.blue{color:#1d4ed8}.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.bar input{flex:1;min-width:180px}button,input,select,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:white;color:inherit}button{cursor:pointer;font-weight:600}button.primary{background:#1a1a2e;color:white;border-color:#1a1a2e}button:disabled{opacity:.5;cursor:wait}a{color:#1d4ed8}button.link{padding:5px 8px;color:#1d4ed8;background:#eff6ff;border-color:#dbeafe}table{border-collapse:collapse;width:100%;font-size:13px}th{background:#1a1a2e;color:white;text-align:left;padding:12px;font-weight:500;white-space:nowrap}td{padding:12px;border-bottom:1px solid #edf0f4;vertical-align:middle}.scroll{overflow:auto;border-radius:10px;border:1px solid #e5e7eb;background:white}.badge{display:inline-block;padding:5px 9px;border-radius:999px;background:#e2e8f0;font-size:11px;font-weight:700;white-space:nowrap}.badge.red{background:#fee2e2}.badge.amber{background:#fef3c7}.badge.green{background:#dcfce7}.badge.blue{background:#dbeafe}.empty{text-align:center;padding:36px;color:#64748b}.notice{padding:12px;border:1px solid #fde68a;background:#fffbeb;color:#854d0e;border-radius:8px;margin:12px 0}.error{background:#fee2e2;border-color:#fecaca;color:#991b1b}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600}label input,label select,label textarea{width:100%;font-size:14px}label.wide{grid-column:1/-1}dialog{width:min(850px,96vw);max-height:90vh;overflow:auto;border:1px solid #cbd5e1;border-radius:12px;padding:22px;color:#1a1a2e}dialog::backdrop{background:#0f172a99}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}.docs{border-top:1px solid #e5e7eb;margin-top:18px;padding-top:8px}.doc{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e5e7eb}.rank{margin-top:20px}.rankrow{display:grid;grid-template-columns:minmax(110px,220px) 1fr 30px;gap:10px;margin:9px 0;align-items:center}.track{height:12px;background:#e2e8f0;border-radius:8px;overflow:hidden}.fill{height:100%;background:#3b82f6}.hidden,[hidden]{display:none!important}@media(max-width:600px){header,nav{padding:13px 15px}main{padding:15px 12px}.grid{grid-template-columns:1fr}table{min-width:760px}.rankrow{grid-template-columns:110px 1fr 24px}}
+
+.deadline-fields{grid-column:1/-1;border:1px solid #e2e8f0;border-radius:10px;padding:14px;background:#f8fafc;display:grid;gap:10px}.deadline-fields h3{margin:0;font-size:14px}.deadline-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.deadline-choice{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 8px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;cursor:pointer;text-align:center}.deadline-choice:has(input:checked){border-color:#2563eb;box-shadow:0 0 0 1px #2563eb;background:#eff6ff;color:#1d4ed8}.deadline-choice input,.receipt-check input{width:18px;height:18px;flex:none;accent-color:#2563eb;margin:0}.receipt-check{flex-direction:row;align-items:center;gap:10px;font-size:14px;min-height:40px}.receipt-date{max-width:260px}.receipt-state{font-weight:600;color:#475569}.deadline-fields .muted{font-weight:400;font-size:12px}.deadline-choice:focus-within{outline:2px solid #60a5fa;outline-offset:2px}@media(max-width:480px){.deadline-choices{gap:6px}.deadline-choice{font-size:12px;padding:8px 5px}}
+.detail-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #e5e7eb}.detail-footer button,#closeDetail{min-height:40px;padding:10px 18px}.close-hint{font-size:12px;color:#64748b;margin:8px 0 0}.save-feedback{font-size:13px;color:#166534;margin:8px 0} 
+:host{font:14px "Segoe UI",sans-serif;color:#172e45} main{max-width:1480px;padding:24px 3%}
+.panel,.metric,.scroll{border-radius:13px;border-color:#dfe7ef}
+button.primary{background:#07796f;border-color:#07796f}
+th{background:#193750;color:white;padding:14px}
+input:focus,select:focus{outline:2px solid #73c5b7}
+.metric strong{color:#172e45}
+[hidden]{display:none!important}
+#gate{border-left:4px solid #087e73}#gate .bar{margin-top:10px}
+@media(max-width:600px){main{padding:16px 12px}}
+</style><div id="user" hidden></div><main>
+<section id="gate" class="panel"><h2>Acesso ao módulo</h2><p id="gateMsg">Verificando a autorização e carregando os ofícios…</p><div class="bar"><a href="index.html">Entrar com o login da PGM</a><button id="demoBtn">Experimentar com dados fictícios</button></div></section>
+<section id="app" hidden><div id="demoNotice" class="notice" hidden>Modo demonstração: dados fictícios e alterações temporárias, descartados ao recarregar. Não insira dados reais nem documentos institucionais.</div><div id="globalError" class="notice error" hidden role="alert"></div><div class="head"><div><h2 style="margin-bottom:5px">Monitoramento de solicitações</h2><small>Prazos calculados a partir do recebimento confirmado.</small></div><button hidden id="newBtn" class="primary">+ Novo ofício</button></div><div class="metrics" id="metrics"></div><div class="bar"><input type="search" id="search" placeholder="Buscar PGM, ofício MP, SIMP, assunto ou secretaria"><select id="secretaria"><option value="">Todas as secretarias</option></select><select id="status"><option value="">Todas as situações</option><option>Aguardando recebimento</option><option>No prazo</option><option>Prazo próximo</option><option>Vence hoje</option><option>Atrasado</option><option>Resposta parcial</option><option>Respondido</option><option>Cancelado</option></select><button id="refresh">Atualizar</button></div><div id="simpNotice" class="notice" hidden></div><div class="scroll"><table><thead><tr><th>Ofício PGM / referências MP</th><th>Destinatário / Assunto</th><th>Vencimento</th><th>Situação</th><th>Prazo restante</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><section class="panel rank"><h2>Ofícios pendentes por secretaria</h2><div id="ranking"></div></section></section>
+</main><dialog id="detail"><div class="head"><h2 id="detailTitle">Novo ofício</h2><button id="closeDetail" type="button" title="Fechar visualização">Fechar</button></div><p class="close-hint">Ao fechar, as alterações serão salvas automaticamente.</p><form id="form"><div class="grid"><label>Número do ofício *<input name="numero" required placeholder="425/2026" maxlength="80"></label><label>Secretaria / destinatário *<input name="destinatario" required maxlength="200" list="secretarias"><datalist id="secretarias"><option>SEMUS</option><option>SEMED</option><option>SEMAPLAN</option><option>SECOM</option><option>Secretaria Municipal do Trabalho</option></datalist></label><label class="wide">Assunto *<textarea name="assunto" required maxlength="1000" rows="2"></textarea></label><label>SIMP de referência (opcional)<input name="simp" placeholder="000000-000/2026"></label><label>Responsável na PGM<input name="responsavel"></label><label>Data de expedição *<input name="expedicao" type="date" required></label><section class="deadline-fields" aria-label="Prazo e recebimento"><h3>Prazo concedido à secretaria *</h3><div class="deadline-choices" role="radiogroup" aria-label="Prazo concedido"><label class="deadline-choice"><input type="radio" name="prazo_opcao" value="5">5 dias úteis</label><label class="deadline-choice"><input type="radio" name="prazo_opcao" value="10" checked>10 dias úteis</label><label class="deadline-choice"><input type="radio" name="prazo_opcao" value="manual">Personalizado</label></div><label id="manualPrazo" hidden>Quantidade de dias úteis<input name="prazo" type="number" min="1" max="3650" value="10" required></label><input type="hidden" name="contagem" value="uteis"><div id="legacyPrazo" class="notice" hidden>Este registro antigo possui prazo em dias corridos. O prazo atual será preservado até você optar pela conversão. <button type="button" id="convertPrazo">Converter para dias úteis</button></div><hr style="width:100%;border:0;border-top:1px solid #e2e8f0;margin:2px 0"><label class="receipt-check"><input type="checkbox" id="recebido">Recebimento confirmado pela secretaria</label><label id="receiptDate" class="receipt-date" hidden>Data efetiva do recebimento<input name="recebimento" type="date"><span class="muted">Ajuste para a data real, se o registro for posterior.</span></label><div id="receiptState" class="receipt-state" aria-live="polite">Aguardando recebimento</div><small>O prazo inicia no primeiro dia útil após o recebimento, excluindo apenas sábados e domingos (feriados não são descontados).</small></section><label>Situação<select name="situacao"><option value="pendente">Pendente (situação automática)</option><option value="parcial">Resposta parcial</option><option value="respondido">Respondido integralmente</option><option value="cancelado">Cancelado</option></select></label><label>Data da resposta<input name="data_resposta" type="date"></label><label>Prorrogação (novo vencimento)<input name="novo_vencimento" type="date"></label><label>Motivo da prorrogação<input name="motivo_prorrogacao"></label><label class="wide">Observações / reiterações<textarea name="observacao" rows="2"></textarea></label></div><section class="docs"><h3>Vinculação a ofícios específicos do Ministério Público</h3><p class="muted">Selecione os ofícios que originaram a solicitação. É possível vincular vários, inclusive de SIMPs distintos. Sem vínculo: ofício independente.</p><div id="mpSelected"></div><div class="bar"><button id="mpLoad" type="button">Consultar ofícios no Notion</button><input id="mpSearch" type="search" placeholder="Filtrar por SIMP, número MP ou assunto"></div><p id="mpMsg" class="muted" role="status"></p><div class="bar"><select id="mpOptions" aria-label="Ofício ministerial" style="flex:1;min-width:0;max-width:100%"><option value="">Selecione um ofício MP</option></select><button type="button" id="mpAdd">Vincular</button></div></section><div id="duePreview" class="notice"></div><div id="formError" class="notice error" hidden role="alert"></div><button class="primary" hidden disabled id="saveBtn" type="submit">Salvar ofício</button><p id="saveFeedback" class="save-feedback" role="status" hidden></p></form><section class="docs" id="docs"><h3>Documentos vinculados</h3><p id="uploadHint" class="muted" role="status">Selecione o PDF já no cadastro. O arquivo será enviado ao salvar ou fechar.</p><div id="docList"></div><form id="uploadForm" class="bar"><select name="tipo"><option>Ofício original</option><option>Comprovante</option><option>Resposta</option><option>Complementar</option></select><input type="file" name="file" accept="application/pdf,.pdf" required><button>Adicionar PDF</button></form><small>PDF até 20 MB. Armazenamento privado.</small><div id="historySection"><h3>Histórico de movimentações</h3><div id="history"></div></div></section><div class="detail-footer"><button id="closeDetailBottom" type="button" class="primary" title="Fechar visualização">Fechar</button></div></dialog></template>
 <!-- ABA OFICIOS -->
 <div id="tab-oficios">
 <div class="container">
@@ -300,7 +311,8 @@ var anRows=[],anLoaded=false,anBusy=false;
 var ofRows=[],num2Rows=[],num3Rows=[],afOf='all',afNum2='all',afNum3='all';
 
 
-function getStatusBadge(id,sf){
+function getStatusBadge(id,sf){return anEscape(sf);}
+function unusedStatusBadge(id,sf){
   var st=sf||'Distribuido';
   var cores={'Distribuido':'status-distribuido','Recebido':'status-recebido','Aguardando documentacao':'status-aguardando','Pendente de resposta':'status-pendente'};
   var cls=cores[st]||'status-distribuido';
@@ -342,7 +354,7 @@ function setStatus(id,status){
   if(row)row.sf=status;
   renderOf(afOf,document.getElementById('search-of').value);
   // Salvar no Notion via proxy
-  PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({
+  testRead(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({
     action:'updateStatus',pageId:id,statusFluxo:status
   })}).catch(function(e){console.error('Erro ao salvar status:',e);});
 }
@@ -364,11 +376,11 @@ function proxyHeaders(){
 }
 
 // LOGIN centralizado no portal
-async function checkAuth(){try{var u=await PGMAuth.user();if(!u){location.replace(PGMAuth.loginUrl());return;}var nome=(u.user_metadata&&u.user_metadata.nome)||u.email||'Servidor';document.getElementById('login-screen').style.display='none';entrarComNome(nome,false);}catch(e){var err=document.getElementById('login-error');err.textContent=e.message;err.style.display='block';}}
+async function checkAuth(){try{var u=await PGMAuth.user();if(!u){location.replace(PGMAuth.loginUrl());return;}sessionUser=u;var nome=(u.user_metadata&&u.user_metadata.nome)||u.email||'Servidor';document.getElementById('login-screen').style.display='none';entrarComNome(nome,false);}catch(e){var err=document.getElementById('login-error');err.textContent=e.message;err.style.display='block';}}
 function doLogout(){if(confirm('Deseja sair do sistema?'))PGMAuth.logout();}
 
 function entrarComNome(nome,isNovo){
-  localStorage.setItem('pgm_nome',nome);
+  
   registrarNoSheets(nome,isNovo?'Novo cadastro':'Acesso','');
   if(typeof gtag!=='undefined'){
     gtag('config',GA_ID,{user_id:nome});
@@ -383,20 +395,29 @@ function mostrarBadge(nome){
   var b=document.getElementById('user-badge');
   if(b){b.innerHTML='&#128100; <span></span> <span style="cursor:pointer;opacity:.7;margin-left:4px" onclick="doLogout()" title="Sair">&#10005;</span>';b.firstElementChild.textContent=nome;b.style.display='flex';}
 }
-function registrarNoSheets(nome,acao,detalhe){
-  try{
-    var disp=/Mobi|Android/i.test(navigator.userAgent)?'Celular':'Computador';
-    var url=SHEETS+'?servidor='+encodeURIComponent(nome)+'&dispositivo='+encodeURIComponent(disp)+'&acao='+encodeURIComponent(acao||'Acesso')+'&detalhe='+encodeURIComponent(detalhe||'');
-    fetch(url,{method:'GET',mode:'no-cors'});
-  }catch(e){console.log('Sheets:',e);}
-}
-
+function registrarNoSheets(){}
 // ABAS
+const savedPosition=new Map();
+let moduleHost, sessionUser;
 function switchTab(tab,btn){
+  const prev=document.querySelector('.tab-btn.active')?.dataset.tab;
+  if(prev===tab)return;
+  savedPosition.set(prev,window.scrollY);
+  document.getElementById('last-update').hidden=tab!=='oficios';
+  document.querySelectorAll('.status-menu').forEach(m=>m.classList.remove('show'));
+  if(tab==='expedidos'){
+    if(!moduleHost){
+      const host=document.getElementById('tab-expedidos');
+      moduleHost=host.attachShadow({mode:'open'});
+      moduleHost.append(document.getElementById('exp-template').content.cloneNode(true));
+      startExp(moduleHost);
+    }else moduleHost.resume?.();
+  }
+  requestAnimationFrame(()=>window.scrollTo(0,savedPosition.get(tab)||0));
   document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
   btn.classList.add('active');
-  document.querySelector('header h1').textContent=({oficios:'Ofícios do Ministério Público',analise:'Análise de SIMPs',numeros:'Numeração de ofícios PGM',pareceres:'Numeração de pareceres'})[tab];
-  ['oficios','analise','numeros','pareceres'].forEach(function(t){document.getElementById('tab-'+t).style.display=t===tab?'':'none';});
+  document.querySelector('header h1').textContent=({expedidos:'Ofícios expedidos',oficios:'Ofícios do Ministério Público',analise:'Análise de SIMPs',numeros:'Numeração de ofícios PGM',pareceres:'Numeração de pareceres'})[tab];
+  ['oficios','analise','numeros','pareceres','expedidos'].forEach(function(t){document.getElementById('tab-'+t).style.display=t===tab?'':'none';});
   if(tab==='analise'&&!anLoaded)loadAnalise();
   if(tab==='numeros'&&num2Rows.length===0)loadNums(D2,'num2','n2','error-box-2');
   if(tab==='pareceres'&&num3Rows.length===0)loadNums(D3,'num3','n3','error-box-3');
@@ -415,7 +436,7 @@ async function loadAnalise(force){
     var results=[],cursor=null;
     do{
       var payload={page_size:100};if(cursor)payload.start_cursor=cursor;
-      var res=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({databaseId:D1,payload:payload})});
+      var res=await testRead(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({databaseId:D1,payload:payload})});
       if(!res.ok){var failure=await res.json().catch(function(){return {};});throw Error(failure.message||('Falha HTTP '+res.status));}
       var data=await res.json();if(!Array.isArray(data.results))throw Error('Consulta do Notion retornou formato inesperado.');
       results.push(...data.results);cursor=data.has_more?data.next_cursor:null;
@@ -478,8 +499,8 @@ function expMpLinks(r){
 document.addEventListener('click',async function(e){
  var b=e.target.closest('.exp-summary-btn');if(!b)return;var out=b.parentElement.nextElementSibling;b.disabled=true;out.textContent='Consultando solicitações internas…';
  try{var tok=await PGMAuth.token();if(!tok)throw Error('Sessão indisponível.');var headers={apikey:SUPA_KEY,Authorization:'Bearer '+tok};
- var auth=await PGMAuth.request(SUPA_URL+'/rest/v1/rpc/pgm_exp_autorizado',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:'{}'});if(!auth.ok||!await auth.json())throw Error('Módulo não autorizado ou não implantado.');
- var filter=encodeURIComponent(JSON.stringify([{notion_id:b.dataset.mpId}]));var rows=[];for(var start=0;;start+=500){var res=await PGMAuth.request(SUPA_URL+'/rest/v1/pgm_exp_oficios?select=numero,destinatario,situacao,vencimento,novo_vencimento&vinculos_mp=cs.'+filter+'&order=id.asc',{headers:{...headers,Range:start+'-'+(start+499)}});if(!res.ok)throw Error('Consulta indisponível.');var batch=await res.json();rows.push(...batch);if(batch.length<500)break;}
+ var auth=await testRead(SUPA_URL+'/rest/v1/rpc/pgm_exp_autorizado',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:'{}'});if(!auth.ok||!await auth.json())throw Error('Módulo não autorizado ou não implantado.');
+ var filter=encodeURIComponent(JSON.stringify([{notion_id:b.dataset.mpId}]));var rows=[];for(var start=0;;start+=500){var res=await testRead(SUPA_URL+'/rest/v1/pgm_exp_oficios?select=numero,destinatario,situacao,vencimento,novo_vencimento&vinculos_mp=cs.'+filter+'&order=id.asc',{headers:{...headers,Range:start+'-'+(start+499)}});if(!res.ok)throw Error('Consulta indisponível.');var batch=await res.json();rows.push(...batch);if(batch.length<500)break;}
  var pending=rows.filter(r=>!['respondido','cancelado'].includes(r.situacao));var now=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  out.textContent=rows.length?rows.length+' ofício(s) PGM · '+pending.length+' pendente(s)':'Nenhuma solicitação interna vinculada a este ofício.';
  rows.forEach(function(r){var due=r.novo_vencimento||r.vencimento;var st=r.situacao==='respondido'?'Respondido':r.situacao==='cancelado'?'Cancelado':(due&&due<now?'Atrasado':due===now?'Vence hoje':due?'No prazo':'Sem recebimento')+(r.situacao==='parcial'?' / resposta parcial':'');var line=document.createElement('div');line.textContent='PGM '+r.numero+' · '+r.destinatario+' · '+st+(due?' · '+due.split('-').reverse().join('/'):'');out.append(line);});
@@ -509,7 +530,7 @@ async function mpRead(){
   do{
     const payload={page_size:100,sorts:[{property:'Data do Vencimento',direction:'ascending'}]};
     if(cursor)payload.start_cursor=cursor;
-    const res=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({databaseId:D1,payload})});
+    const res=await testRead(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({databaseId:D1,payload})});
     const d=await res.json();
     if(!res.ok||!Array.isArray(d.results))throw Error(d.message||'Consulta incompleta do Notion');
     rows.push(...d.results.map(mpRecord));cursor=d.has_more?d.next_cursor:null;
@@ -550,7 +571,7 @@ async function archiveSimp(id){
     attempted=true;
     for(const [i,r] of group.entries()){
       note.textContent='Arquivando '+(i+1)+' de '+group.length+'…';
-      const res=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({action:'updateStatus',pageId:r.id,statusFluxo:'Arquivado'})});
+      const res=await testRead(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({action:'updateStatus',pageId:r.id,statusFluxo:'Arquivado'})});
       const d=await res.json();
       if(!res.ok||d.object==='error'||d.error||d.success===false)throw Error(d.message||'Status recusado pelo Notion ou pelo servidor.');
       await new Promise(done=>setTimeout(done,380));
@@ -633,7 +654,7 @@ function renderOf(f,s){
     html+='<td style="text-align:center">'+(r.arch?'Arquivado'+(r.respondido?' · Respondido':''):gbOf(r.d))+'</td>';
     if(r.arch){html+='<td>Arquivado</td><td>—</td></tr>';return;}
     html+='<td style="text-align:center">'+getStatusBadge(r.id,r.sf)+'</td>';
-    html+='<td style="text-align:center"><button class="btn-resp" onclick="marcarOf(\''+r.id+'\',this)">Responder</button></td>';
+    html+='<td style="text-align:center"><button disabled title="Somente leitura" class="btn-resp" onclick="marcarOf(\''+r.id+'\',this)">Responder</button></td>';
     html+='</tr>';
   });
   tb.innerHTML=html;
@@ -642,7 +663,7 @@ async function marcarOf(id,btn){
   if(mpSaving)return;
   if(!confirm('Marcar como respondido? A data de hoje sera registrada.'))return;
   btn.disabled=true;btn.textContent='Salvando...';
-  var r=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({action:'update',pageId:id})});
+  var r=await testRead(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({action:'update',pageId:id})});
   var d=await r.json();
   if(d.object==='error'){btn.disabled=false;btn.textContent='Responder';alert('Erro: '+d.message);return;}
   var tr=document.getElementById('row-'+id);
@@ -660,7 +681,7 @@ async function loadNums(dbId,prefix,cp,errId){
     do{
       var payload={page_size:100};
       if(cursor)payload.start_cursor=cursor;
-      var r=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({databaseId:dbId,payload:payload})});
+      var r=await testRead(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({databaseId:dbId,payload:payload})});
       var d=await r.json();
       if(!d.results)throw new Error(JSON.stringify(d).substring(0,100));
       all=all.concat(d.results);
@@ -673,7 +694,7 @@ async function loadNums(dbId,prefix,cp,errId){
       return{id:pg.id,n:n,usado:!!(pp['Usado']&&pp['Usado'].checkbox),data:(pp['Data de Uso']&&pp['Data de Uso'].date&&pp['Data de Uso'].date.start)||''};
     }).sort(function(a,b){return a.n-b.n;});
     if(prefix==='num2')num2Rows=rows;else num3Rows=rows;
-    rcNums(rows,cp);renderNums(rows,prefix,'all');
+    rcNums(rows,cp);renderNums(rows,prefix,prefix==='num2'?afNum2:afNum3);
     document.getElementById('loading-'+prefix).style.display='none';
     document.getElementById('grid-'+prefix).style.display='grid';
   }catch(e){
@@ -707,11 +728,11 @@ function renderNums(rows,prefix,f){
     return'<div class="num-cell '+(r.usado?'usado':'livre')+'" id="nc-'+r.id+'" onclick="tgNum(\''+r.id+'\','+r.n+','+r.usado+',\''+prefix+'\')">'+(r.usado?'&#x2705; ':'')+r.n+'</div>';
   }).join('');
 }
-async function tgNum(id,num,usado,prefix){
+async function tgNum(id,num,usado,prefix){alert("Teste de navegação em modo de leitura.");return;
   if(!confirm(usado?'Desmarcar o numero '+num+'?':'Marcar o numero '+num+' como usado?'))return;
   var el=document.getElementById('nc-'+id);
   el.classList.add('saving');el.onclick=null;el.textContent='...';
-  var r=await PGMAuth.request(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({action:usado?'unmarkUsed':'markUsed',pageId:id})});
+  var r=await testRead(PROXY,{method:'POST',headers:proxyHeaders(),body:JSON.stringify({action:usado?'unmarkUsed':'markUsed',pageId:id})});
   var d=await r.json();
   if(d.object==='error'){el.classList.remove('saving');el.textContent=(usado?'&#x2705; ':'')+num;el.onclick=function(){tgNum(id,num,usado,prefix);};alert('Erro: '+d.message);return;}
   var nomeSrv=localStorage.getItem('pgm_nome')||'Desconhecido';
@@ -724,6 +745,96 @@ async function tgNum(id,num,usado,prefix){
   renderNums(rows,prefix,prefix==='num2'?afNum2:afNum3);
 }
 
+async function testRead(url,opt={}){
+  const method=(opt.method||'GET').toUpperCase();
+  if(method==='GET'||(method==='POST'&&url===window.PGM_EXP_CONFIG.supabaseUrl+'/rest/v1/rpc/pgm_exp_autorizado'))return PGMAuth.request(url,opt);
+  if(method==='POST'&&url===PROXY&&typeof opt.body==='string'){
+    const req=JSON.parse(opt.body);
+    if(req.databaseId&&req.payload&&!('action' in req))return PGMAuth.request(url,opt);
+  }
+  throw Error('Modo de teste: gravação desativada.');
+}
+function startExp(root){
+'use strict';
+const $=id=>root.getElementById(id), cfg=window.PGM_EXP_CONFIG, form=$('form');
+const params=new URLSearchParams(location.search), offline=!!cfg.demoOnly;
+let token=null, demo=false,data=[],selected=null,currentUser=null,filterSimp=params.get('simp')||'',filterMp=normalizeId(params.get('mp')), catalog=null,catalogPromise=null,catalogError='',editingLinks=[];
+function normalizeId(x){const v=String(x||'').replace(/-/g,'').toLowerCase();return /^[0-9a-f]{32}$/.test(v)?v:'';}
+const refs=r=>Array.isArray(r?.vinculos_mp)?r.vinculos_mp:[];
+const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const matches=(text,q)=>norm(q).trim().split(/\s+/).every(t=>norm(text).includes(t));
+function scopeMatch(r,simp,mp){return (!simp||r.simp===simp||refs(r).some(v=>v.simp===simp))&&(!mp||refs(r).some(v=>normalizeId(v.notion_id)===mp));}
+function searchMatch(r,q){return matches([r.numero,r.assunto,r.simp,r.responsavel,r.destinatario,...refs(r).flatMap(v=>[v.oficio,v.simp,v.assunto])].join(' '),q);}
+const demoCatalog=[{notion_id:'11111111111111111111111111111111',oficio:'Ofício 1053/2026 – MP',simp:'000000-000/2026',assunto:'Apuração fictícia de situação funcional'},{notion_id:'22222222222222222222222222222222',oficio:'Ofício 1131/2026 – MP',simp:'000000-000/2026',assunto:'Solicitação fictícia de documentos'},{notion_id:'33333333333333333333333333333333',oficio:'Ofício 813/2026 – MP',simp:'000001-000/2026',assunto:'Requisição fictícia'}];
+function notionText(p){return p?.type==='select'?p.select?.name||'':['title','rich_text'].includes(p?.type)?(p[p.type]||[]).map(t=>t.plain_text||'').join(''):'';}
+async function getCatalog(force=false){if(demo){catalog=demoCatalog;return catalog;}if(catalog&&!force)return catalog;if(catalogPromise)return catalogPromise;catalogPromise=(async()=>{let rows=[],cursor=null,seen=new Set();do{const payload={page_size:100};if(cursor)payload.start_cursor=cursor;const res=await testRead(cfg.notionProxy,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({databaseId:cfg.notionDatabase,payload})});if(!res.ok)throw Error('Consulta ao Notion indisponível (HTTP '+res.status+').');const j=await res.json();if(!Array.isArray(j.results))throw Error('Resposta inesperada do Notion.');for(const pg of j.results){const p=pg.properties||{},t=Object.values(p).find(x=>x.type==='title'),id=normalizeId(pg.id);if(id)rows.push({notion_id:id,oficio:notionText(t)||'Sem título',simp:notionText(p['Protocolo SIMP']).trim().replace(/\.$/,'').trim(),assunto:notionText(p['ASSUNTO DO SIMP'])||notionText(p['Nome Servidor'])||''});}cursor=j.has_more?j.next_cursor:null;if(j.has_more&&(!cursor||seen.has(cursor)))throw Error('Paginação incompleta do Notion.');if(cursor)seen.add(cursor);}while(cursor);catalog=[...new Map(rows.map(r=>[r.notion_id,r])).values()];catalogError='';return catalog;})();try{return await catalogPromise;}catch(e){catalogError=e.message;throw e;}finally{catalogPromise=null;}}
+function renderMp(){const term=$('mpSearch').value, options=(catalog||[]).filter(v=>!editingLinks.some(x=>x.notion_id===v.notion_id)&&matches([v.oficio,v.simp,v.assunto].join(' '),term));$('mpOptions').innerHTML='<option value="">Selecione um ofício MP</option>'+options.map(v=>`<option value="${v.notion_id}">${esc(v.oficio)} | ${esc(v.simp||'Sem SIMP')} | ${esc(v.assunto)}</option>`).join('');$('mpSelected').innerHTML=editingLinks.length?editingLinks.map(v=>{const live=catalog?.find(x=>x.notion_id===v.notion_id);return `<div class="doc"><div><b>${esc(v.oficio)}</b><br><small>SIMP ${esc(v.simp||'não informado')}${catalog&&!live?' · Referência não localizada no catálogo atual':''}</small><br>${!demo?`<a href="https://www.notion.so/${normalizeId(v.notion_id)}" target="_blank" rel="noopener noreferrer">Abrir registro original no Notion</a>`:''}</div><button type="button" data-remove-mp="${esc(v.notion_id)}">Desvincular</button></div>`}).join(''):'<p class="muted">Nenhum ofício MP específico vinculado.</p>';$('mpAdd').disabled=!options.length;$('mpMsg').textContent=catalogError?catalogError+' Os vínculos salvos serão preservados.':catalog?`${options.length} ofício(s) disponível(is) para vincular.`:'Consulte o Notion para selecionar os ofícios de origem.';}
+function addMp(v){if(!v||editingLinks.some(x=>x.notion_id===v.notion_id))return;if(editingLinks.length>=100)throw Error('Limite de 100 vínculos por ofício.');editingLinks.push({...v});if(!form.elements.simp.value&&v.simp)form.elements.simp.value=v.simp;renderMp();}
+$('mpLoad').onclick=async()=>{$('mpLoad').disabled=true;$('mpMsg').textContent='Consultando Notion…';try{await getCatalog(true);}catch(e){catalogError=e.message;}finally{$('mpLoad').disabled=false;renderMp();}};
+$('mpSearch').oninput=renderMp;$('mpAdd').onclick=()=>{try{addMp(catalog?.find(v=>v.notion_id===$('mpOptions').value));}catch(e){error('formError',e)}};$('mpSelected').onclick=e=>{const b=e.target.closest('[data-remove-mp]');if(b&&confirm('Remover este vínculo? O histórico manterá a alteração.')){editingLinks=editingLinks.filter(v=>v.notion_id!==b.dataset.removeMp);renderMp();}};
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const dateObj=s=>new Date(s+'T12:00:00Z'), iso=d=>d.toISOString().slice(0,10), fmt=s=>s?s.split('-').reverse().join('/'):'—';
+function businessDay(d){return ![0,6].includes(d.getUTCDay());}
+function deadline(start,n,type){if(!start||!Number.isInteger(+n)||+n<1||+n>3650)return null;const d=dateObj(start);if(!Number.isFinite(+d))return null;for(let i=0;i<+n;){d.setUTCDate(d.getUTCDate()+1);if(type==='corridos'||businessDay(d))i++;}return iso(d);}
+function remaining(a,b,type){if(a===b)return 0;const sign=a>b?1:-1, d=dateObj(sign>0?b:a),end=sign>0?a:b;let n=0;while(iso(d)<end){d.setUTCDate(d.getUTCDate()+1);if(type==='corridos'||businessDay(d))n++;}return sign*n;}
+function state(r){const due=r.novo_vencimento||r.vencimento,t=today();if(r.situacao==='respondido')return ['Respondido','green','—'];if(r.situacao==='cancelado')return ['Cancelado','','—'];if(!r.recebimento||!due)return ['Aguardando recebimento','','—'];const n=remaining(due,t,r.contagem),unit=r.contagem==='uteis'?'d úteis':'d corridos';if(due<t)return ['Atrasado','red',n===0?'Vencido · 0 '+unit:`${-n} ${unit} em atraso`];if(due===t)return ['Vence hoje','amber','Hoje'];return n<=3?['Prazo próximo','amber',`${n} ${unit}`]:['No prazo','green',`${n} ${unit}`];}
+const open=r=>!['respondido','cancelado'].includes(r.situacao);
+async function api(path,options={}){const res=await testRead(cfg.supabaseUrl+path,{...options,headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json',...options.headers}});if(!res.ok){let j;try{j=await res.json()}catch{}throw Error(j?.message||`Falha no Supabase (${res.status})`);}return res.status===204?null:res.json();}
+async function allRows(table,query=''){let out=[];for(let from=0;;from+=500){const batch=await api(`/rest/v1/${table}?${query}`,{headers:{Range:`${from}-${from+499}`}});out.push(...batch);if(batch.length<500)return out;}}
+function error(id,e){$(id).textContent=e?.message||String(e);$(id).hidden=false;}
+let loading=null, refreshed=0;
+function load(){
+ if(loading)return loading;
+ loading=loadOnce().then(()=>{refreshed=Date.now()}).finally(()=>{loading=null});return loading;
+}
+root.resume=()=>{if(!demo&&!$('app').hidden&&!$('detail').open&&Date.now()-refreshed>60000)$('refresh').click()};
+async function loadOnce(){if(!demo){data=await allRows('pgm_exp_oficios','select=*&order=criado_em.desc,id.asc');}render();}
+function render(){const scope=data.filter(r=>scopeMatch(r,filterSimp,filterMp)), selectedSec=$('secretaria').value;const sections=[...new Set(scope.map(r=>r.destinatario))].sort();$('secretaria').innerHTML='<option value="">Todas as secretarias</option>'+sections.map(s=>`<option>${esc(s)}</option>`).join('');$('secretaria').value=sections.includes(selectedSec)?selectedSec:'';const q=$('search').value.toLowerCase().trim(), status=$('status').value, sec=$('secretaria').value;
+$('metrics').innerHTML=[['Total expedido',scope.length,''],['Aguardando recebimento',scope.filter(r=>open(r)&&!r.recebimento).length,''],['Aguardando resposta',scope.filter(r=>open(r)&&r.recebimento).length,'blue'],['Atrasados',scope.filter(r=>state(r)[0]==='Atrasado').length,'red'],['Vencimento próximo',scope.filter(r=>['Prazo próximo','Vence hoje'].includes(state(r)[0])).length,'amber'],['Respondidos',scope.filter(r=>r.situacao==='respondido').length,'green']].map(([l,n,c])=>`<div class="metric"><span>${l}</span><strong class="${c}">${n}</strong></div>`).join('');
+const list=scope.filter(r=>(!sec||r.destinatario===sec)&&(!status||state(r)[0]===status||(status==='Resposta parcial'&&r.situacao==='parcial'))&&searchMatch(r,q)).sort((a,b)=>Number(!open(a))-Number(!open(b))||(a.novo_vencimento||a.vencimento||'9999').localeCompare(b.novo_vencimento||b.vencimento||'9999'));
+$('rows').innerHTML=list.length?list.map(r=>{const [s,c,n]=state(r);return `<tr><td><b>${esc(r.numero)}</b><br><small>${esc(r.simp||'Sem SIMP')}</small>${refs(r).map(v=>`<br><small class="blue">MP: ${esc(v.oficio)} · SIMP ${esc(v.simp||'—')}</small>`).join('')}</td><td><b>${esc(r.destinatario)}</b><br><small>${esc(r.assunto)}</small></td><td>${fmt(r.novo_vencimento||r.vencimento)}${r.novo_vencimento?'<br><small>Prorrogado</small>':''}</td><td><span class="badge ${c}">${s}</span>${r.situacao==='parcial'?'<br><small>Resposta parcial</small>':''}</td><td class="${c}"><b>${n}</b></td><td><button class="link" data-id="${esc(r.id)}">Abrir</button></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Nenhum ofício encontrado.</td></tr>';
+const counts=Object.create(null);scope.filter(open).forEach(r=>counts[r.destinatario]=(counts[r.destinatario]||0)+1);const rank=Object.entries(counts).sort((a,b)=>b[1]-a[1]);$('ranking').innerHTML=rank.length?rank.map(([s,n])=>`<div class="rankrow"><span>${esc(s)}</span><div class="track"><div class="fill" style="width:${n/rank[0][1]*100}%"></div></div><b>${n}</b></div>`).join(''):'<p class="muted">Nenhuma pendência.</p>';
+$('simpNotice').hidden=!filterSimp&&!filterMp;if(filterSimp||filterMp){const ref=catalog?.find(v=>v.notion_id===filterMp)||data.flatMap(refs).find(v=>v.notion_id===filterMp);$('simpNotice').textContent='Exibindo vínculos '+(filterMp?'do ofício MP '+(ref?.oficio||filterMp):'do SIMP '+filterSimp)+' ';const b=document.createElement('button');b.textContent='Limpar vínculo do filtro';b.onclick=()=>{filterSimp='';filterMp='';history.replaceState(null,'',location.pathname);render()};$('simpNotice').append(b);}}
+function enter(){ $('gate').hidden=true;$('app').hidden=false;$('demoNotice').hidden=!demo;$('user').textContent=demo?'Demonstração':(currentUser?.user_metadata?.nome||currentUser?.email||'Servidor autorizado');if(!demo){const b=document.createElement('button');b.textContent='Sair';b.style.marginLeft='12px';b.onclick=()=>{if(confirm('Deseja sair do sistema?'))PGMAuth.logout();};$('user').append(b);}render();}
+async function init(){$('demoBtn').disabled=true;try{currentUser=sessionUser;if(!currentUser){location.replace(PGMAuth.loginUrl());return;}const ok=await api('/rest/v1/rpc/pgm_exp_autorizado',{method:'POST',body:'{}'});if(!ok)throw Error('Usuário ainda não autorizado neste módulo.');await load();enter();if(filterMp){try{await getCatalog();render();if(params.get('novo')==='1')await detail(null);}catch(e){error('globalError',e);}}}catch(e){$('gateMsg').textContent='Módulo indisponível: '+e.message+' Entre novamente ou solicite a implantação ao administrador.';}finally{$('demoBtn').disabled=false;}}
+$('demoBtn').onclick=()=>{demo=true;filterSimp='';filterMp='';catalog=demoCatalog;catalogError='';const t=today(), shift=n=>{let d=dateObj(t);d.setUTCDate(d.getUTCDate()+n);return iso(d)};data=[['425/2026','Secretaria de Trânsito',-2,10,'pendente'],['426/2026','SEMUS',-8,10,'parcial'],['427/2026','SEMED',-15,10,'pendente'],['428/2026','SEMAPLAN',-9,10,'respondido'],['429/2026','SECOM',null,10,'pendente']].map(([numero,destinatario,offset,prazo,situacao],i)=>({id:'demo-'+i,numero,destinatario,assunto:'Solicitação fictícia de informações',simp:i<3?'000000-000/2026':null,vinculos_mp:i===0?[demoCatalog[0]]:i===1?[demoCatalog[0],demoCatalog[2]]:i===2?[demoCatalog[1]]:[],responsavel:'Servidor de exemplo',expedicao:shift(-20),recebimento:offset===null?null:shift(offset),prazo,contagem:'uteis',vencimento:offset===null?null:deadline(shift(offset),prazo,'uteis'),situacao,data_resposta:['parcial','respondido'].includes(situacao)?t:null,docs:[],hist:[{evento:'Ofício cadastrado',quando:new Date().toISOString()}]}));enter();};
+const fields=['numero','destinatario','assunto','simp','responsavel','expedicao','recebimento','prazo','contagem','situacao','data_resposta','novo_vencimento','motivo_prorrogacao','observacao'];
+function syncPrazo(){const f=form.elements;const mode=f.prazo_opcao.value;const legacy=f.contagem.value==='corridos';$('legacyPrazo').hidden=!legacy;for(const el of f.prazo_opcao)el.disabled=legacy;$('manualPrazo').hidden=!legacy&&mode!=='manual';f.prazo.readOnly=legacy;}
+function syncReceipt(){const f=form.elements,checked=$('recebido').checked;$('receiptDate').hidden=!checked;f.recebimento.required=checked;f.recebimento.min=f.expedicao.value;f.recebimento.max=today();if(!checked)f.recebimento.value='';}
+function preview(){const f=form.elements;syncReceipt();const valid=f.recebimento.value&&f.recebimento.value>=f.expedicao.value&&f.recebimento.value<=today();const same=selected&&selected.recebimento===f.recebimento.value&&Number(selected.prazo)===Number(f.prazo.value)&&selected.contagem===f.contagem.value;const d=valid?(same?selected.vencimento:deadline(f.recebimento.value,f.prazo.value,f.contagem.value)):null;const due=f.novo_vencimento.value||d;let status=!$('recebido').checked?'Aguardando recebimento':!valid?'Informe a data efetiva do recebimento':!d?'Informe um prazo válido':state({recebimento:f.recebimento.value,vencimento:d,novo_vencimento:f.novo_vencimento.value,contagem:f.contagem.value,situacao:f.situacao.value})[0];$('receiptState').textContent='Situação: '+status;$('duePreview').textContent=d?'Vencimento '+(same?'registrado':'calculado')+': '+fmt(d)+(due!==d?' · Prorrogação: '+fmt(due):'')+(demo?' · Demonstração sem calendário local.':' · Sábados e domingos excluídos; feriados não descontados.'):'Prazo não iniciado ou dados incompletos.';}
+form.elements.prazo_opcao.forEach(el=>el.addEventListener('change',()=>{if(el.checked&&el.value!=='manual')form.elements.prazo.value=el.value;syncPrazo();preview();}));
+$('convertPrazo').onclick=()=>{form.elements.contagem.value='uteis';syncPrazo();preview();};
+$('recebido').addEventListener('change',()=>{if($('recebido').checked&&!form.elements.recebimento.value)form.elements.recebimento.value=today();preview();});
+let initialForm='', saving=false;
+function formSnapshot(){return JSON.stringify([fields.map(k=>form.elements[k].value.trim()),$('recebido').checked,editingLinks]);}
+function setSaving(value){saving=value;form.inert=value;$('docs').inert=value;for(const id of ['saveBtn','closeDetail','closeDetailBottom'])$(id).disabled=value;for(const id of ['closeDetail','closeDetailBottom'])$(id).textContent=value?'Salvando…':'Fechar';}
+function showSaveError(err){error('formError',err);$('formError').scrollIntoView({block:'center',behavior:'smooth'});}
+async function closeAndSave(){ $('detail').close(); }
+async function unusedCloseAndSave(){if(saving)return;const upload=$('uploadForm');if(formSnapshot()===initialForm&&!upload.elements.file.files.length){$('detail').close();return;}await saveOficio(true);}
+async function detail(r){
+   root.querySelectorAll('form input,form select,form textarea,form button').forEach(el=>{if(!el.id.startsWith('closeDetail'))el.disabled=true});
+  selected=r;form.reset();editingLinks=refs(r).map(v=>({...v}));for(const k of fields)if(r&&r[k]!=null)form.elements[k].value=r[k];if(!r){form.elements.expedicao.value=today();form.elements.simp.value=filterSimp;if(filterMp){const v=catalog?.find(x=>x.notion_id===filterMp);if(v){editingLinks.push({...v});if(!form.elements.simp.value)form.elements.simp.value=v.simp;}else if(!demo)catalogError='Ofício de origem não localizado. Consulte o Notion e selecione a referência antes de salvar.';}}form.elements.prazo_opcao.value=['5','10'].includes(String(form.elements.prazo.value))?String(form.elements.prazo.value):'manual';$('recebido').checked=!!form.elements.recebimento.value;syncPrazo();syncReceipt();$('mpSearch').value=filterSimp||'';renderMp(); $('detailTitle').textContent=r?'Ofício '+r.numero:'Novo ofício';$('formError').hidden=true;$('docs').hidden=false;$('historySection').hidden=!r;$('uploadForm').reset();$('uploadHint').textContent=r?'Selecione um PDF para adicionar agora, ou envie automaticamente ao salvar ou fechar.':'Selecione o PDF já no cadastro. O arquivo será enviado ao salvar ou fechar.';if(!r){$('docList').textContent='Nenhum documento anexado.';$('history').textContent='';}preview();initialForm=formSnapshot();$('saveFeedback').hidden=true;if(!$('detail').open)$('detail').showModal();if(r)await documents(r);}
+async function documents(r){$('docList').textContent='Carregando…';$('history').textContent='Carregando…';try{const docs=demo?r.docs||[]:await allRows('pgm_exp_documentos',`select=*&oficio_id=eq.${encodeURIComponent(r.id)}&order=criado_em.desc`);const hist=demo?r.hist||[]:await allRows('pgm_exp_historico',`select=*&oficio_id=eq.${encodeURIComponent(r.id)}&order=quando.desc`);if(selected?.id!==r.id)return;$('docList').innerHTML=docs.length?docs.map(d=>`<div class="doc"><div><b>${esc(d.nome)}</b><br><small>${esc(d.tipo)} · ${Math.ceil(d.tamanho/1024)} KB</small></div>${demo?'<small>Simulado</small>':`<button type="button" data-doc="${esc(d.id)}">Baixar PDF</button>`}</div>`).join(''):'<p class="muted">Nenhum documento anexado.</p>';$('history').innerHTML=hist.map(h=>`<details><summary>${esc(h.evento)} · ${esc(new Date(h.quando).toLocaleString('pt-BR'))}</summary><small>${esc(h.autor||'Demonstração')}</small>${h.depois&&Object.prototype.hasOwnProperty.call(h.depois,'recebimento')?`<p>Recebimento: ${fmt(h.antes?.recebimento)} → ${fmt(h.depois.recebimento)}</p>`:''}${h.antes?`<p>Vencimento anterior: ${fmt(h.antes.novo_vencimento||h.antes.vencimento)} · situação: ${esc(h.antes.situacao)}</p>`:''}${h.depois?.situacao?`<p>Vencimento registrado: ${fmt(h.depois.novo_vencimento||h.depois.vencimento)} · situação: ${esc(h.depois.situacao)} · ${esc(h.depois.observacao||'')}</p>`:''}${h.antes&&Array.isArray(h.antes.vinculos_mp)?`<p>Referências MP anteriores: ${esc(refs(h.antes).map(v=>v.oficio+' / '+v.simp).join('; ')||'Nenhuma')}</p>`:''}${Array.isArray(h.depois?.vinculos_mp)?`<p>Referências MP registradas: ${esc(refs(h.depois).map(v=>v.oficio+' / '+v.simp).join('; ')||'Nenhuma')}</p>`:''}</details>`).join('');}catch(e){$('docList').textContent=e.message;$('history').textContent='Histórico indisponível.';}}
+async function saveOficio(closeAfter=false){if(saving)return;if(!form.reportValidity())return;$('formError').hidden=true;$('saveFeedback').hidden=true;setSaving(true);let recordSaved=false;try{const upload=$('uploadForm'),file=upload.elements.file.files[0],tipo=upload.elements.tipo.value;if(file){if(demo)throw Error('Demonstração: anexos reais estão desabilitados.');await validatePdf(file,tipo);}const r=Object.fromEntries(fields.map(k=>[k,form.elements[k].value.trim()||null]));r.prazo=+r.prazo;if(!Number.isInteger(r.prazo)||r.prazo<1||r.prazo>3650)throw Error('Informe um prazo inteiro entre 1 e 3650 dias.');if($('recebido').checked&&!r.recebimento)throw Error('Informe a data efetiva do recebimento.');if(r.recebimento&&r.recebimento>today())throw Error('Recebimento não pode ser futuro.');r.vinculos_mp=editingLinks.map(v=>({...v}));if(!selected&&filterMp&&!r.vinculos_mp.some(v=>v.notion_id===filterMp))throw Error('Selecione o ofício MP de origem ou limpe o filtro antes de cadastrar um ofício independente.');if(r.recebimento&&r.recebimento<r.expedicao)throw Error('Recebimento não pode anteceder a expedição.');if(['respondido','parcial'].includes(r.situacao)&&!r.data_resposta)throw Error('Informe a data da resposta.');if(r.novo_vencimento&&(!r.recebimento||!r.motivo_prorrogacao))throw Error('Informe o recebimento e o motivo da prorrogação.');let saved;if(selected&&formSnapshot()===initialForm){saved=selected;}else if(demo){const due=selected&&selected.recebimento===r.recebimento&&selected.prazo===r.prazo&&selected.contagem===r.contagem?selected.vencimento:deadline(r.recebimento,r.prazo,r.contagem);if(r.novo_vencimento&&r.novo_vencimento<=due)throw Error('Novo vencimento deve ser posterior ao original.');if(data.some(x=>x.numero===r.numero&&x.id!==selected?.id))throw Error('Número já cadastrado.');saved={...selected,...r,id:selected?.id||'demo-'+Date.now(),vencimento:due,docs:selected?.docs||[],hist:[{evento:selected?(selected.recebimento!==r.recebimento?(r.recebimento?(selected.recebimento?'Recebimento corrigido':'Recebimento confirmado'):'Confirmação de recebimento retirada'):'Ofício atualizado'):(r.recebimento?'Ofício cadastrado com recebimento confirmado':'Ofício cadastrado'),quando:new Date().toISOString(),antes:selected?{...selected,hist:undefined}:null,depois:r},...(selected?.hist||[])]};data=[saved,...data.filter(x=>x.id!==saved.id)];}else{const path='/rest/v1/pgm_exp_oficios'+(selected?'?id=eq.'+encodeURIComponent(selected.id):'');const result=await api(path,{method:selected?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(r)});saved=result[0];if(!saved)throw Error('O registro não foi salvo.');}selected=saved;recordSaved=true;initialForm=formSnapshot();data=[saved,...data.filter(x=>x.id!==saved.id)];render();$('detailTitle').textContent='Ofício '+saved.numero;$('historySection').hidden=false;if(file){$('uploadHint').textContent='Enviando PDF…';await uploadPdf(saved,file,tipo);upload.reset();$('uploadHint').textContent='PDF anexado com sucesso.';}if(closeAfter){$('detail').close();try{await load();}catch(err){error('globalError',Error('Ofício salvo, mas não foi possível atualizar a lista: '+err.message));}}else{try{await load();}catch(err){error('globalError',Error('Ofício salvo, mas não foi possível atualizar a lista: '+err.message));}await detail(saved);$('saveFeedback').textContent=file?'Ofício salvo e PDF anexado.':'Alterações salvas.';$('saveFeedback').hidden=false;}}catch(err){if(recordSaved){$('uploadHint').textContent='Ofício salvo. Confira o PDF antes de tentar novamente.';if(selected)await documents(selected);showSaveError(Error('Ofício salvo, mas houve uma falha ao anexar o PDF: '+err.message+' A ficha continua aberta; o arquivo selecionado foi mantido.'));}else{showSaveError(err);}}finally{setSaving(false);}}
+form.onsubmit=e=>{e.preventDefault();void saveOficio();};
+const storagePath=obj=>'/storage/v1/object/'+encodeURIComponent(cfg.storageBucket||'pgm-documentos')+'/'+obj.split('/').map(encodeURIComponent).join('/');
+async function storage(path,options={}){const res=await testRead(cfg.supabaseUrl+path,{...options,headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+token,...options.headers}});if(!res.ok){let j;try{j=await res.json()}catch{}throw Error(j?.message||j?.error||`Falha no armazenamento (${res.status})`);}return res;}
+async function validatePdf(f,tipo){if(!f||!f.name.toLowerCase().endsWith('.pdf')||f.size>20971520||f.size<5||await f.slice(0,5).text()!=='%PDF-')throw Error('Selecione um PDF válido de até 20 MB.');if(!['Ofício original','Comprovante','Resposta','Complementar'].includes(tipo))throw Error('Categoria inválida.');}
+async function uploadPdf(r,f,tipo){if(!r?.id)throw Error('Salve o ofício antes de anexar.');await validatePdf(f,tipo);const id=crypto.randomUUID(),objeto=r.id+'/'+id+'.pdf',nome=f.name.replace(/[\x00-\x1f\x7f/\\]/g,'_').slice(0,200);await storage(storagePath(objeto),{method:'POST',headers:{'Content-Type':'application/pdf','x-upsert':'false'},body:f});try{await api('/rest/v1/pgm_exp_documentos',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,oficio_id:r.id,nome,tipo,tamanho:f.size,objeto})});}catch(e){try{const existing=await api('/rest/v1/pgm_exp_documentos?select=id&id=eq.'+id);if(existing.length)return;await storage('/storage/v1/object/'+encodeURIComponent(cfg.storageBucket||'pgm-documentos'),{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefixes:[objeto]})});}catch{throw Error('Não foi possível confirmar o vínculo do PDF. Atualize a ficha e, se necessário, solicite a conferência do armazenamento.');}throw Error('Não foi possível vincular o PDF: '+e.message);}}
+$('uploadForm').onsubmit=e=>{e.preventDefault();if(saving)return;if(!$('uploadForm').elements.file.files.length){showSaveError(Error('Selecione um PDF.'));return;}void saveOficio(false);};
+$('docList').onclick=async e=>{const b=e.target.closest('[data-doc]');if(!b)return;b.disabled=true;try{const [doc]=await api('/rest/v1/pgm_exp_documentos?select=id,oficio_id,objeto,nome&id=eq.'+encodeURIComponent(b.dataset.doc));if(!doc||doc.objeto!==doc.oficio_id+'/'+doc.id+'.pdf')throw Error('Documento não encontrado.');const res=await storage(storagePath(doc.objeto).replace('/object/','/object/authenticated/'));const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=doc.nome||'documento.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}catch(err){error('formError',err)}finally{b.disabled=false;}};
+$('rows').onclick=e=>{const b=e.target.closest('[data-id]');if(b)detail(data.find(r=>r.id===b.dataset.id));};$('newBtn').onclick=()=>detail(null);$('closeDetail').onclick=$('closeDetailBottom').onclick=closeAndSave;$('detail').addEventListener('cancel',e=>{e.preventDefault();void closeAndSave();});$('detail').addEventListener('close',()=>{$('uploadForm').reset();});form.oninput=preview;setInterval(()=>{if(!root.host.style.display&&!$('app').hidden)render();},60000);['search','secretaria','status'].forEach(x=>$(x).addEventListener(x==='search'?'input':'change',render));$('refresh').onclick=async()=>{try{$('globalError').hidden=true;await load()}catch(e){error('globalError',e)}};if(offline){$('demoBtn').click();}else{
+  $('demoBtn').hidden=true;
+  const retry=document.createElement('button');retry.textContent='Tentar novamente';
+  $('gate').append(retry);
+  retry.onclick=async()=>{retry.hidden=true;await init();retry.hidden=false};
+  retry.click();
+}
+
+
+}
 checkAuth();
 // Atualizacao automatica
 // Oficios: a cada 5 minutos
@@ -747,4 +858,5 @@ setInterval(function(){
 </script>
 </body>
 </html>
+
 
